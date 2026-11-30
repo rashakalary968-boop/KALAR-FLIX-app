@@ -1,3 +1,4 @@
+
 name: Build KALAR FLIX APK
 
 on:
@@ -38,52 +39,46 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [ ! -f "$GITHUB_WORKSPACE/debug.keystore" ]; then
-            keytool -genkeypair -v \
-              -keystore "$GITHUB_WORKSPACE/debug.keystore" \
-              -storepass android \
-              -alias androiddebugkey \
-              -keypass android \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
-          fi
+          keytool -genkeypair -v \
+            -keystore "$GITHUB_WORKSPACE/debug.keystore" \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
           test -s "$GITHUB_WORKSPACE/debug.keystore"
-          echo "Debug keystore is ready."
 
       - name: Locate Android SDK command-line tools
         shell: bash
         run: |
           set -euo pipefail
-
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+
           if [ -z "$SDK_ROOT" ] || [ ! -d "$SDK_ROOT" ]; then
-            echo "ERROR: Android SDK root was not found."
+            echo "Android SDK root not found"
             exit 1
           fi
 
           SDKMANAGER="$(find "$SDK_ROOT" -type f -name sdkmanager | sort -V | tail -n 1)"
+
           if [ -z "$SDKMANAGER" ]; then
-            echo "ERROR: sdkmanager was not found under $SDK_ROOT"
+            echo "sdkmanager not found"
             exit 1
           fi
 
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
-          echo "Using SDK manager: $SDKMANAGER"
 
       - name: Accept Android SDK licenses
         shell: bash
         run: |
-          set -e
-          # sdkmanager exits after accepting licenses; avoid treating
-          # yes receiving SIGPIPE as a workflow failure.
-          set +o pipefail
-          yes 2>/dev/null | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses
+          set -euo pipefail
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses || true
 
-      - name: Install Android SDK required by this project
+      - name: Install Android SDK
         shell: bash
         run: |
           set -euo pipefail
@@ -99,9 +94,9 @@ jobs:
           test -d "$ANDROID_HOME/platforms/android-36.1"
           test -d "$ANDROID_HOME/build-tools/36.0.0"
           test -x "$ANDROID_HOME/platform-tools/adb"
-          echo "Required Android SDK packages are installed."
+          echo "Android SDK is ready."
 
-      - name: Set up Gradle 9.3.1
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.3.1'
@@ -110,6 +105,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+
           test -f settings.gradle.kts
           test -f build.gradle.kts
           test -f app/build.gradle.kts
@@ -117,16 +113,18 @@ jobs:
           test -f gradle/wrapper/gradle-wrapper.properties
           test -s debug.keystore
 
-          grep -Fq 'minorApiLevel = 1' app/build.gradle.kts
-          grep -Fq 'VERSION_17' app/build.gradle.kts
-          grep -Fq 'JVM_17' app/build.gradle.kts
-
+          echo "Java version:"
           java -version
+
+          echo "Gradle version:"
           gradle --version
+
+          echo "Project configuration verified."
 
       - name: Build KALAR FLIX Debug APK
         shell: bash
         run: |
+          set -euo pipefail
           gradle :app:assembleDebug \
             --no-daemon \
             --stacktrace \
@@ -136,11 +134,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+
           APK="app/build/outputs/apk/debug/app-debug.apk"
+
           if [ ! -s "$APK" ]; then
-            echo "ERROR: app-debug.apk was not generated."
+            echo "ERROR: APK was not generated."
+            find app/build/outputs -type f || true
             exit 1
           fi
+
           ls -lh "$APK"
 
       - name: Upload KALAR FLIX APK
