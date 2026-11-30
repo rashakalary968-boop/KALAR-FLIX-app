@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="kalar_black">#FF080709</color>
+    <color name="kalar_red">#FFC81020</color>
+    <color name="kalar_dark_red">#FF6E0810</color>
+    <color name="kalar_gold">#FFD9B675</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

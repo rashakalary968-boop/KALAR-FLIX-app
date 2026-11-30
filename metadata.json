@@ -1,0 +1,6 @@
+{
+  "name": "KALAR FLIX",
+  "description": "Native Android streaming app for KALAR FLIX featuring Kurdish, Arabic, and English cinematic catalog browsing, HTTPS account verification, encrypted session storage, and Media3 video playback.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
