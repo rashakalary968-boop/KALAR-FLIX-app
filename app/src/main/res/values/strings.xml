@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">KALAR FLIX</string>
+    <string name="app_version_label">App Version : 9.0</string>
+    <string name="kalar_flix_brand">KALAR FLIX</string>
+    <string name="cd_app_logo">KALAR FLIX 3D Logo</string>
+    <string name="cd_login_background">KALAR FLIX Login Screen</string>
+    <string name="cd_home_background">KALAR FLIX Home Screen</string>
+    <string name="cd_paste_username">Paste username from clipboard</string>
+    <string name="cd_toggle_password">Toggle password visibility</string>
+    <string name="cd_open_menu">Open navigation menu</string>
+    <string name="cd_open_search">Open search</string>
+    <string name="cd_open_profile">Open user profile</string>
+    <string name="cd_open_notifications">Open notifications</string>
+    <string name="cd_play_featured">Play featured title</string>
+    <string name="cd_toggle_my_list">Toggle My List</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_fullscreen">Toggle fullscreen</string>
+</resources>
