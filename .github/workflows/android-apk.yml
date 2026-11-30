@@ -39,7 +39,8 @@ jobs:
         shell: bash
         run: |
           set -e
-          echo "ANDROID_HOME=${ANDROID_HOME}"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+
           SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" \
             -type f -name sdkmanager | sort -V | tail -n 1)
 
@@ -49,12 +50,12 @@ jobs:
           fi
 
           echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
-          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
 
       - name: Accept Android SDK Licenses
         shell: bash
         run: |
-          yes | "$SDKMANAGER" --licenses || true
+          set -o pipefail
+          yes | "$SDKMANAGER" --licenses
 
       - name: Install Android SDK Packages
         shell: bash
@@ -62,14 +63,14 @@ jobs:
           set -e
           "$SDKMANAGER" --install \
             "platform-tools" \
-            "platforms;android-36-ext1" \
+            "platforms;android-36.1" \
             "build-tools;36.0.0"
 
       - name: Verify Android SDK
         shell: bash
         run: |
           set -e
-          test -d "$ANDROID_HOME/platforms/android-36-ext1"
+          test -d "$ANDROID_HOME/platforms/android-36.1"
           test -d "$ANDROID_HOME/build-tools/36.0.0"
           echo "Android SDK is ready!"
 
